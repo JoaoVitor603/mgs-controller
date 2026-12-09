@@ -2,7 +2,7 @@
   "name": "stealth-focus",
   "displayName": "Stealth Focus",
   "description": "Monitor de produtividade com estética de radar tático: detecta quando você fica ocioso e dispara um alerta.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "local",
   "license": "MIT",
   "engines": {
@@ -27,8 +27,26 @@
       { "command": "stealthFocus.testAlert", "title": "Stealth Focus: Testar alerta" },
       { "command": "stealthFocus.togglePause", "title": "Stealth Focus: Pausar / retomar missão" },
       { "command": "stealthFocus.pause30", "title": "Stealth Focus: Pausar por 30 minutos" },
-      { "command": "stealthFocus.resetToday", "title": "Stealth Focus: Zerar estatísticas de hoje" }
+      { "command": "stealthFocus.resetToday", "title": "Stealth Focus: Zerar estatísticas de hoje" },
+      { "command": "stealthFocus.icon.stealth", "title": "OCULTO — nenhuma ameaça (abrir radar)", "icon": "media/state-stealth.svg" },
+      { "command": "stealthFocus.icon.caution", "title": "PROCURANDO — inimigo se aproximando (abrir radar)", "icon": "media/state-caution.svg" },
+      { "command": "stealthFocus.icon.alert", "title": "AVISTADO! (abrir radar)", "icon": "media/state-alert.svg" },
+      { "command": "stealthFocus.icon.paused", "title": "PAUSADO (abrir radar)", "icon": "media/state-paused.svg" }
     ],
+    "menus": {
+      "editor/title": [
+        { "command": "stealthFocus.icon.stealth", "when": "stealthFocus.state == stealth", "group": "navigation@-1000" },
+        { "command": "stealthFocus.icon.caution", "when": "stealthFocus.state == caution", "group": "navigation@-1000" },
+        { "command": "stealthFocus.icon.alert", "when": "stealthFocus.state == alert", "group": "navigation@-1000" },
+        { "command": "stealthFocus.icon.paused", "when": "stealthFocus.state == paused", "group": "navigation@-1000" }
+      ],
+      "commandPalette": [
+        { "command": "stealthFocus.icon.stealth", "when": "false" },
+        { "command": "stealthFocus.icon.caution", "when": "false" },
+        { "command": "stealthFocus.icon.alert", "when": "false" },
+        { "command": "stealthFocus.icon.paused", "when": "false" }
+      ]
+    },
     "configuration": {
       "title": "Stealth Focus",
       "properties": {

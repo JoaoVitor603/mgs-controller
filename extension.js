@@ -126,6 +126,9 @@ class StealthFocus {
   registerCommands() {
     const reg = (id, fn) => this.subs.push(vscode.commands.registerCommand(id, fn));
     reg('stealthFocus.showRadar', () => vscode.commands.executeCommand('stealthFocus.radar.focus'));
+    for (const st of ['stealth', 'caution', 'alert', 'paused']) {
+      reg(`stealthFocus.icon.${st}`, () => vscode.commands.executeCommand('stealthFocus.radar.focus'));
+    }
     reg('stealthFocus.testAlert', () => {
       this.simulateUntil = Date.now() + SIM_MS;
       this.playAlertSound(this.cfg());
@@ -204,6 +207,11 @@ class StealthFocus {
       }
     }
 
+    if (next !== this.state || !this.contextSet) {
+      // troca o ícone do canto superior direito (menus "editor/title" no package.json)
+      vscode.commands.executeCommand('setContext', 'stealthFocus.state', next);
+      this.contextSet = true;
+    }
     this.state = next;
     this.prevSim = sim;
     this.lastIdleMs = idle;
