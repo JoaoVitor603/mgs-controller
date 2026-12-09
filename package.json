@@ -2,81 +2,211 @@
   "name": "stealth-focus",
   "displayName": "Stealth Focus",
   "description": "Monitor de produtividade com estética de radar tático: detecta quando você fica ocioso e dispara um alerta.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "publisher": "local",
   "license": "MIT",
   "engines": {
     "vscode": "^1.80.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "viewsContainers": {
       "panel": [
-        { "id": "stealthFocus", "title": "Radar Tático", "icon": "media/icon.svg" }
+        {
+          "id": "stealthFocus",
+          "title": "Radar Tático",
+          "icon": "media/icon.svg"
+        }
       ]
     },
     "views": {
       "stealthFocus": [
-        { "type": "webview", "id": "stealthFocus.radar", "name": "Radar Tático" }
+        {
+          "type": "webview",
+          "id": "stealthFocus.radar",
+          "name": "Radar Tático"
+        }
       ]
     },
     "commands": [
-      { "command": "stealthFocus.showRadar", "title": "Stealth Focus: Abrir radar" },
-      { "command": "stealthFocus.testAlert", "title": "Stealth Focus: Testar alerta" },
-      { "command": "stealthFocus.togglePause", "title": "Stealth Focus: Pausar / retomar missão" },
-      { "command": "stealthFocus.pause30", "title": "Stealth Focus: Pausar por 30 minutos" },
-      { "command": "stealthFocus.resetToday", "title": "Stealth Focus: Zerar estatísticas de hoje" },
-      { "command": "stealthFocus.chooseSound", "title": "Stealth Focus: Escolher som de alerta…" },
-      { "command": "stealthFocus.icon.stealth", "title": "OCULTO — nenhuma ameaça (abrir radar)", "icon": "media/state-stealth.svg" },
-      { "command": "stealthFocus.icon.caution", "title": "PROCURANDO — inimigo se aproximando (abrir radar)", "icon": "media/state-caution.svg" },
-      { "command": "stealthFocus.icon.alert", "title": "AVISTADO! (abrir radar)", "icon": "media/state-alert.svg" },
-      { "command": "stealthFocus.icon.paused", "title": "PAUSADO (abrir radar)", "icon": "media/state-paused.svg" }
+      {
+        "command": "stealthFocus.showRadar",
+        "title": "Stealth Focus: Abrir radar"
+      },
+      {
+        "command": "stealthFocus.testAlert",
+        "title": "Stealth Focus: Testar alerta"
+      },
+      {
+        "command": "stealthFocus.togglePause",
+        "title": "Stealth Focus: Pausar / retomar missão"
+      },
+      {
+        "command": "stealthFocus.pause30",
+        "title": "Stealth Focus: Pausar por 30 minutos"
+      },
+      {
+        "command": "stealthFocus.resetToday",
+        "title": "Stealth Focus: Zerar estatísticas de hoje"
+      },
+      {
+        "command": "stealthFocus.chooseSound",
+        "title": "Stealth Focus: Escolher som de alerta…"
+      },
+      {
+        "command": "stealthFocus.icon.stealth",
+        "title": "OCULTO — clique para pausar",
+        "icon": "media/state-stealth.svg"
+      },
+      {
+        "command": "stealthFocus.icon.caution",
+        "title": "PROCURANDO — clique para pausar",
+        "icon": "media/state-caution.svg"
+      },
+      {
+        "command": "stealthFocus.icon.alert",
+        "title": "AVISTADO! — clique para pausar",
+        "icon": "media/state-alert.svg"
+      },
+      {
+        "command": "stealthFocus.icon.paused",
+        "title": "PAUSADO — clique para retomar",
+        "icon": "media/state-paused.svg"
+      },
+      {
+        "command": "stealthFocus.icon.away",
+        "title": "AUSENTE — clique para pausar",
+        "icon": "media/state-away.svg"
+      }
     ],
     "menus": {
       "editor/title": [
-        { "command": "stealthFocus.icon.stealth", "when": "stealthFocus.state == stealth", "group": "navigation@-1000" },
-        { "command": "stealthFocus.icon.caution", "when": "stealthFocus.state == caution", "group": "navigation@-1000" },
-        { "command": "stealthFocus.icon.alert", "when": "stealthFocus.state == alert", "group": "navigation@-1000" },
-        { "command": "stealthFocus.icon.paused", "when": "stealthFocus.state == paused", "group": "navigation@-1000" }
+        {
+          "command": "stealthFocus.icon.stealth",
+          "when": "stealthFocus.state == stealth",
+          "group": "navigation@-1000"
+        },
+        {
+          "command": "stealthFocus.icon.caution",
+          "when": "stealthFocus.state == caution",
+          "group": "navigation@-1000"
+        },
+        {
+          "command": "stealthFocus.icon.alert",
+          "when": "stealthFocus.state == alert",
+          "group": "navigation@-1000"
+        },
+        {
+          "command": "stealthFocus.icon.paused",
+          "when": "stealthFocus.state == paused",
+          "group": "navigation@-1000"
+        },
+        {
+          "command": "stealthFocus.icon.away",
+          "when": "stealthFocus.state == away",
+          "group": "navigation@-1000"
+        }
       ],
       "commandPalette": [
-        { "command": "stealthFocus.icon.stealth", "when": "false" },
-        { "command": "stealthFocus.icon.caution", "when": "false" },
-        { "command": "stealthFocus.icon.alert", "when": "false" },
-        { "command": "stealthFocus.icon.paused", "when": "false" }
+        {
+          "command": "stealthFocus.icon.stealth",
+          "when": "false"
+        },
+        {
+          "command": "stealthFocus.icon.caution",
+          "when": "false"
+        },
+        {
+          "command": "stealthFocus.icon.alert",
+          "when": "false"
+        },
+        {
+          "command": "stealthFocus.icon.paused",
+          "when": "false"
+        },
+        {
+          "command": "stealthFocus.icon.away",
+          "when": "false"
+        }
       ]
     },
     "configuration": {
       "title": "Stealth Focus",
       "properties": {
         "stealthFocus.idleThresholdSeconds": {
-          "type": "number", "default": 50, "minimum": 5,
+          "type": "number",
+          "default": 50,
+          "minimum": 5,
           "description": "Segundos sem atividade até o inimigo começar a procurar (o timer começa)."
         },
         "stealthFocus.alertAfterSeconds": {
-          "type": "number", "default": 240, "minimum": 10,
+          "type": "number",
+          "default": 240,
+          "minimum": 10,
           "description": "Duração do timer de busca. Ao zerar, você é AVISTADO e o alerta dispara."
         },
         "stealthFocus.detection": {
-          "type": "string", "enum": ["system", "vscode"], "default": "system",
+          "type": "string",
+          "enum": [
+            "system",
+            "vscode"
+          ],
+          "default": "system",
           "enumDescriptions": [
             "Mouse/teclado no sistema inteiro (Windows, macOS, Linux com xprintidle). Recomendado.",
             "Apenas interações dentro do VS Code."
           ],
           "description": "Como detectar atividade."
         },
-        "stealthFocus.soundEnabled": { "type": "boolean", "default": true, "description": "Tocar som no alerta." },
+        "stealthFocus.soundEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Tocar som no alerta."
+        },
         "stealthFocus.soundFile": {
-          "type": "string", "default": "",
+          "type": "string",
+          "default": "",
           "description": "Caminho para um arquivo de áudio próprio (.wav, .mp3, .m4a, .wma). Vazio = som embutido. Dica: use o comando 'Stealth Focus: Escolher som de alerta…'."
         },
-        "stealthFocus.showNotification": { "type": "boolean", "default": true, "description": "Mostrar notificação no alerta." },
-        "stealthFocus.revealOnAlert": { "type": "boolean", "default": true, "description": "Abrir o painel do radar quando for avistado." },
+        "stealthFocus.showNotification": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mostrar notificação no alerta."
+        },
+        "stealthFocus.revealOnAlert": {
+          "type": "boolean",
+          "default": true,
+          "description": "Abrir o painel do radar quando for avistado."
+        },
         "stealthFocus.repeatAlertSeconds": {
-          "type": "number", "default": 0, "minimum": 0,
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
           "description": "Repetir o som a cada N segundos enquanto estiver avistado (0 = não repetir)."
+        },
+        "stealthFocus.awayRuleStart": {
+          "type": "string",
+          "default": "20:00",
+          "pattern": "^(d{1,2}:d{2})?$",
+          "description": "A partir deste horário (HH:MM) vale a regra de AUSENTE. Vazio = regra desligada."
+        },
+        "stealthFocus.awayRuleEnd": {
+          "type": "string",
+          "default": "06:00",
+          "pattern": "^(d{1,2}:d{2})?$",
+          "description": "Até este horário (HH:MM) vale a regra de AUSENTE (pode atravessar a meia-noite)."
+        },
+        "stealthFocus.awayMaxMinutes": {
+          "type": "number",
+          "default": 60,
+          "minimum": 0,
+          "description": "Dentro da janela, ociosidade acima disso vira AUSENTE: para de contar e a ausência entra nas métricas limitada a este valor. 0 = desligado."
         }
       }
     }

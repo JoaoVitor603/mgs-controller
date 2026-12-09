@@ -47,7 +47,7 @@ class StealthFocus {
 
     this.status = vscode.window.createStatusBarItem('stealthFocus.status', vscode.StatusBarAlignment.Right, 1000);
     this.status.name = 'Stealth Focus';
-    this.status.command = 'stealthFocus.showRadar';
+    this.status.command = 'stealthFocus.togglePause'; // clique = pausar/retomar
     this.status.show();
 
     this.view = new RadarViewProvider(() => this.snapshot());
@@ -73,6 +73,9 @@ class StealthFocus {
       soundFile: c.get('soundFile', ''),
       showNotification: c.get('showNotification', true),
       revealOnAlert: c.get('revealOnAlert', true),
+      awayStart: parseHHMM(c.get('awayRuleStart', '20:00')),
+      awayEnd: parseHHMM(c.get('awayRuleEnd', '06:00')),
+      awayMax: Math.max(0, c.get('awayMaxMinutes', 60)) * 60000,
       repeat: c.get('repeatAlertSeconds', 0) * 1000,
     };
   }
@@ -126,8 +129,8 @@ class StealthFocus {
   registerCommands() {
     const reg = (id, fn) => this.subs.push(vscode.commands.registerCommand(id, fn));
     reg('stealthFocus.showRadar', () => vscode.commands.executeCommand('stealthFocus.radar.focus'));
-    for (const st of ['stealth', 'caution', 'alert', 'paused']) {
-      reg(`stealthFocus.icon.${st}`, () => vscode.commands.executeCommand('stealthFocus.radar.focus'));
+    for (const st of ['stealth', 'caution', 'alert', 'paused', 'away']) {
+      reg(`stealthFocus.icon.${st}`, () => vscode.commands.executeCommand('stealthFocus.togglePause'));
     }
     reg('stealthFocus.testAlert', () => {
       this.simulateUntil = Date.now() + SIM_MS;
@@ -211,18 +214,31 @@ class StealthFocus {
       next = 'paused';
     } else {
       next = idle < c.th ? 'stealth' : idle < c.th + c.al ? 'caution' : 'alert';
+      // Regra de AUSENTE: dentro da janela noturna (ex.: 20:00–06:00), ociosidade acima do
+      // limite (ex.: 1 h) vira AUSENTE. Fica AUSENTE até você voltar, mesmo após a janela.
+      if (next === 'stealth') this.awayEpisode = false;
+      else if (this.awayEpisode || (c.awayMax > 0 && idle >= c.awayMax && inWindow(now, c.awayStart, c.awayEnd))) {
+        if (!this.awayEpisode) this.enterAway(c);
+        this.awayEpisode = true;
+        next = 'away';
+      }
     }
 
     const prev = this.prevSim ? 'stealth' : this.state;
     if (!sim) {
       if (next === 'alert' && prev !== 'alert') this.fireAlert(c, false);
       else if (next === 'alert' && c.repeat > 0 && now - this.lastAlertAt >= c.repeat) this.fireAlert(c, true);
-      if ((prev === 'caution' || prev === 'alert') && next === 'stealth') this.onReturn(this.lastIdleMs);
+      if ((prev === 'caution' || prev === 'alert') && next === 'stealth') this.onReturn(this.lastIdleMs, true);
+      if (prev === 'away' && next === 'stealth') this.onReturn(this.lastIdleMs, false);
+      if (next === 'stealth') this.episodeExposedMs = 0;
 
       if (this.isLeader) {
         const delta = Math.min(gap, 5000);
         if (next === 'stealth') this.stats.add('activeMs', delta);
-        else if (next === 'caution' || next === 'alert') this.stats.add('idleMs', delta);
+        else if (next === 'caution' || next === 'alert') {
+          this.stats.add('idleMs', delta);
+          this.episodeExposedMs = (this.episodeExposedMs || 0) + delta;
+        }
       }
     }
 
@@ -241,6 +257,19 @@ class StealthFocus {
     else if (this.tickCount % 5 === 0) this.stats.refresh();
 
     this.render(now, idle, c);
+  }
+
+  // Ao virar AUSENTE: a ausência conta no máximo `awayMax` nas métricas.
+  enterAway(c) {
+    this.log.appendLine(`AUSENTE às ${new Date().toLocaleTimeString('pt-BR')}`);
+    if (!this.isLeader) return;
+    const allowed = Math.max(0, c.awayMax - c.th); // exposição máxima dentro do limite
+    const excess = (this.episodeExposedMs || 0) - allowed;
+    if (excess > 0) this.stats.add('idleMs', -excess);
+    this.episodeExposedMs = 0;
+    this.stats.add('episodes', 1);
+    this.stats.max('longestIdleMs', c.awayMax);
+    this.stats.flush();
   }
 
   fireAlert(c, repeat) {
@@ -282,8 +311,8 @@ class StealthFocus {
     }
   }
 
-  onReturn(idleMs) {
-    if (this.isLeader) {
+  onReturn(idleMs, record) {
+    if (record && this.isLeader) { // ausências que viraram AUSENTE já foram registradas em enterAway
       this.stats.add('episodes', 1);
       this.stats.max('longestIdleMs', idleMs);
       this.stats.flush();
@@ -310,6 +339,7 @@ class StealthFocus {
     let text, bg;
     switch (this.state) {
       case 'paused': text = '$(debug-pause) PAUSADO'; break;
+      case 'away': text = '$(debug-disconnect) AUSENTE'; break;
       case 'stealth': text = '$(eye-closed) OCULTO'; break;
       case 'caution':
         text = `$(eye) PROCURANDO ${clock(c.th + c.al - idle)}`;
@@ -363,8 +393,23 @@ class StealthFocus {
   }
 }
 
-const STATE_COLORS = { stealth: '#3cff8f', caution: '#ffc233', alert: '#ff3b3b', paused: '#7fa89a' };
-const STATE_BG = { stealth: '#040a06', caution: '#0c0902', alert: '#140404', paused: '#060908' };
+const STATE_COLORS = { stealth: '#3cff8f', caution: '#ffc233', alert: '#ff3b3b', paused: '#7fa89a', away: '#7c95d6' };
+const STATE_BG = { stealth: '#040a06', caution: '#0c0902', alert: '#140404', paused: '#060908', away: '#05070d' };
+
+// "20:00" -> minutos desde a meia-noite (null se vazio/inválido = regra desligada)
+function parseHHMM(s) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  return (Number(m[1]) % 24) * 60 + Math.min(59, Number(m[2]));
+}
+// janela de horário que pode atravessar a meia-noite (ex.: 20:00–06:00)
+function inWindow(now, start, end) {
+  if (start === null) return false;
+  const d = new Date(now);
+  const t = d.getHours() * 60 + d.getMinutes();
+  if (end === null || end === start) return t >= start;
+  return start < end ? (t >= start && t < end) : (t >= start || t < end);
+}
 
 // Painel HUD (SVG) que forma o tooltip inteiro. Resolução de minuto, para não piscar.
 function hudSvg({ state, idle, c, now, stats, detection, pauseUntil }) {
@@ -375,7 +420,9 @@ function hudSvg({ state, idle, c, now, stats, detection, pauseUntil }) {
   const alertAt = Math.round((idleStart + c.th + c.al) / 60000) * 60000;
   const segs = Math.max(1, Math.min(10, Math.round(c.al / 60000)));
   let label, sub, big, filled;
-  if (state === 'paused') {
+  if (state === 'away') {
+    label = 'AUSENTE'; sub = 'FORA DE SERVIÇO · NADA É CONTADO'; big = 'DESDE ' + hhmm(idleStart); filled = 0;
+  } else if (state === 'paused') {
     label = 'PAUSADO'; sub = 'MISSÃO EM ESPERA';
     big = Number.isFinite(pauseUntil) ? 'ATÉ ' + hhmm(pauseUntil) : 'MANUAL'; filled = 0;
   } else if (state === 'stealth') {
@@ -394,7 +441,7 @@ function hudSvg({ state, idle, c, now, stats, detection, pauseUntil }) {
   const ang = -0.7;
   const pt = (a, r) => `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
   const [ex, ey] = pt(ang, R * dist).split(' ');
-  const dim = state === 'stealth' || state === 'paused' ? 0.45 : 1;
+  const dim = state === 'stealth' || state === 'paused' || state === 'away' ? 0.45 : 1;
   const bang = state === 'alert'
     ? `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="40" fill="#ff2a2a" stroke="#fff" stroke-width="2">!</text>`
     : '';
@@ -435,7 +482,7 @@ ${bang}
   <text x="104" y="20" font-size="9" letter-spacing="2" opacity=".6">// RADAR TÁTICO</text>
   <text x="104" y="40" font-size="18" font-weight="bold" letter-spacing="3">${label}</text>
   <text x="104" y="53" font-size="8.5" letter-spacing="1.5" opacity=".7">${sub}</text>
-  <text x="104" y="76" font-size="${big.length > 8 ? 15 : 22}" font-weight="bold" letter-spacing="2" opacity="${state === 'stealth' || state === 'paused' ? 0.45 : 1}">${big}</text>
+  <text x="104" y="76" font-size="${big.length > 8 ? 15 : 22}" font-weight="bold" letter-spacing="2" opacity="${state === 'stealth' || state === 'paused' || state === 'away' ? 0.45 : 1}">${big}</text>
   <path d="M12 102H${W - 12}" stroke="${col}" stroke-opacity=".35" stroke-dasharray="2 3"/>
   ${statsSvg}
   <text x="16" y="158" font-size="7.5" letter-spacing="1.5" opacity=".45">SENSOR: ${sensor}</text>

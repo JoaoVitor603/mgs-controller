@@ -8,6 +8,7 @@ Monitor de produtividade para VS Code com estética de radar tático. Ele perceb
 | **PROCURANDO** | 50 s sem atividade: começa o timer de 4 min | `PROCURANDO 03:12` (amarelo) | bloco amarelo **?** |
 | **AVISTADO!** | o timer zerou: som, notificação e **!** no radar | `! AVISTADO +00:35` (vermelho) | bloco vermelho **!** |
 | **PAUSADO** | pausa manual ou de 30 min | `PAUSADO` | bloco cinza **II** |
+| **AUSENTE** | entre 20:00 e 06:00, mais de 1 h sem atividade | `AUSENTE` | bloco azul **Z** |
 
 Qualquer movimento de mouse ou tecla volta para **OCULTO** e zera o timer.
 
@@ -34,15 +35,15 @@ Para testar sem instalar, abra a pasta no VS Code e aperte **F5**.
 
 ## Onde aparece
 
-- **Barra de status** (canto inferior direito): o estado e o timer ao vivo. Passe o mouse para ver o **HUD**, um mini radar com o estado, o horário do alerta, as estatísticas do dia e os botões *Radar · Pausar · 30 min · Testar*.
-- **Ícone no canto superior direito** do editor: muda de cor e símbolo conforme o estado e abre o radar ao clicar. Ele só aparece quando há algum arquivo aberto.
+- **Barra de status** (canto inferior direito): o estado e o timer ao vivo. **Clique para pausar/retomar.** Passe o mouse para ver o **HUD**, um mini radar com o estado, o horário do alerta, as estatísticas do dia e os botões *Radar · Pausar · 30 min · Testar*.
+- **Ícone no canto superior direito** do editor: muda de cor e símbolo conforme o estado. **Clique para pausar/retomar.** Ele só aparece quando há algum arquivo aberto.
 - **Painel Radar Tático** (painel inferior): um radar animado em que o inimigo se aproxima de você durante o timer, com o **!** quando você é avistado e as estatísticas do dia.
 
 ## Comandos (`Ctrl+Shift+P` → `Stealth Focus: …`)
 
 | Comando | O que faz |
 |---|---|
-| Abrir radar | mostra o painel Radar Tático |
+| Abrir radar | mostra o painel Radar Tático (também pelo link *Radar* no tooltip) |
 | Testar alerta | simula o alerta por alguns segundos |
 | Pausar / retomar missão | pausa até você retomar (para reuniões, almoço) |
 | Pausar por 30 minutos | pausa e retoma sozinho |
@@ -72,6 +73,18 @@ Os números são **por dia**, pela data local do PC:
 - Tempo com o PC em suspensão não conta.
 - Com várias janelas do VS Code abertas, só uma delas grava as estatísticas e toca o som, então nada é contado em dobro.
 
+## Regra de AUSENTE (fim do expediente)
+
+Se você esquecer de pausar ao ir embora, a noite não entra nas métricas:
+
+- Entre **20:00 e 06:00**, se a ociosidade passar de **1 h**, o estado vira **AUSENTE**.
+- Em AUSENTE **nada é contado** e nenhum alerta toca. Ele continua AUSENTE até você voltar, mesmo depois das 06:00.
+- Ao entrar em AUSENTE, aquela ausência entra nas métricas **limitada a 1 h**: o Exposto é corrigido e a Ausência máx. fica em 1 h.
+
+Exemplo: você para às 17:00 e volta às 09:00 do dia seguinte. Às 20:00 vira AUSENTE, o dia 1 fica com cerca de 59 min de Exposto e 1 h de Ausência máx., e o dia 2 começa zerado.
+
+Antes das 20:00 a ausência conta normalmente (um almoço de 2 h aparece como 2 h).
+
 ## Configurações (`stealthFocus.*`)
 
 | Chave | Padrão | Descrição |
@@ -84,6 +97,9 @@ Os números são **por dia**, pela data local do PC:
 | `showNotification` | true | notificação com *Voltei!* / *Pausar 30 min* |
 | `revealOnAlert` | true | abrir o painel do radar no alerta (sem roubar o foco do editor) |
 | `repeatAlertSeconds` | 0 | repetir o som a cada N s enquanto avistado (0 = não repetir) |
+| `awayRuleStart` | `20:00` | início da janela da regra de AUSENTE (vazio = desligada) |
+| `awayRuleEnd` | `06:00` | fim da janela (pode atravessar a meia-noite) |
+| `awayMaxMinutes` | 60 | ociosidade que vira AUSENTE dentro da janela (0 = desligada) |
 
 ## Como funciona
 
