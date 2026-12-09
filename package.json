@@ -2,7 +2,7 @@
   "name": "stealth-focus",
   "displayName": "Stealth Focus",
   "description": "Monitor de produtividade com estética de radar tático: detecta quando você fica ocioso e dispara um alerta.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "local",
   "license": "MIT",
   "engines": {
@@ -28,6 +28,7 @@
       { "command": "stealthFocus.togglePause", "title": "Stealth Focus: Pausar / retomar missão" },
       { "command": "stealthFocus.pause30", "title": "Stealth Focus: Pausar por 30 minutos" },
       { "command": "stealthFocus.resetToday", "title": "Stealth Focus: Zerar estatísticas de hoje" },
+      { "command": "stealthFocus.chooseSound", "title": "Stealth Focus: Escolher som de alerta…" },
       { "command": "stealthFocus.icon.stealth", "title": "OCULTO — nenhuma ameaça (abrir radar)", "icon": "media/state-stealth.svg" },
       { "command": "stealthFocus.icon.caution", "title": "PROCURANDO — inimigo se aproximando (abrir radar)", "icon": "media/state-caution.svg" },
       { "command": "stealthFocus.icon.alert", "title": "AVISTADO! (abrir radar)", "icon": "media/state-alert.svg" },
@@ -69,7 +70,7 @@
         "stealthFocus.soundEnabled": { "type": "boolean", "default": true, "description": "Tocar som no alerta." },
         "stealthFocus.soundFile": {
           "type": "string", "default": "",
-          "description": "Caminho para um .wav próprio para o alerta (vazio = som embutido)."
+          "description": "Caminho para um arquivo de áudio próprio (.wav, .mp3, .m4a, .wma). Vazio = som embutido. Dica: use o comando 'Stealth Focus: Escolher som de alerta…'."
         },
         "stealthFocus.showNotification": { "type": "boolean", "default": true, "description": "Mostrar notificação no alerta." },
         "stealthFocus.revealOnAlert": { "type": "boolean", "default": true, "description": "Abrir o painel do radar quando for avistado." },

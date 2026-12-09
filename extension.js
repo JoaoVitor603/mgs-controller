@@ -140,7 +140,26 @@ class StealthFocus {
       if (!this.pauseUntil) this.resetIdle();
       this.safeTick();
     });
-    reg('stealthFocus.pause30', () => { this.pauseUntil = Date.now() + 30 * 60000; this.safeTick(); });
+    reg('stealthFocus.chooseSound', async () => {
+      const pick = await vscode.window.showQuickPick([
+        { label: '$(folder-opened) Escolher arquivo…', id: 'file', description: '.wav, .mp3, .m4a, .wma' },
+        { label: '$(unmute) Usar som embutido', id: 'default' },
+      ], { placeHolder: 'Som do alerta' });
+      if (!pick) return;
+      const cfg = vscode.workspace.getConfiguration('stealthFocus');
+      if (pick.id === 'default') {
+        await cfg.update('soundFile', '', vscode.ConfigurationTarget.Global);
+      } else {
+        const uris = await vscode.window.showOpenDialog({
+          canSelectMany: false, openLabel: 'Usar como alerta',
+          filters: { 'Áudio': ['wav', 'mp3', 'm4a', 'wma'] },
+        });
+        if (!uris || !uris[0]) return;
+        await cfg.update('soundFile', uris[0].fsPath, vscode.ConfigurationTarget.Global);
+      }
+      this.playAlertSound(this.cfg()); // toca para conferir
+    });
+    reg('stealthFocus.pause30',() => { this.pauseUntil = Date.now() + 30 * 60000; this.safeTick(); });
     reg('stealthFocus.resetToday', async () => {
       const ok = await vscode.window.showWarningMessage('Zerar as estatísticas de hoje?', { modal: true }, 'Zerar');
       if (ok === 'Zerar') { this.stats.resetToday(); this.safeTick(); }
