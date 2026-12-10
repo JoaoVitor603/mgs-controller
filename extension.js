@@ -230,12 +230,15 @@ class StealthFocus {
       else if (next === 'alert' && c.repeat > 0 && now - this.lastAlertAt >= c.repeat) this.fireAlert(c, true);
       if ((prev === 'caution' || prev === 'alert') && next === 'stealth') this.onReturn(this.lastIdleMs, true);
       if (prev === 'away' && next === 'stealth') this.onReturn(this.lastIdleMs, false);
-      if (next === 'stealth') this.episodeExposedMs = 0;
+      if (next === 'stealth') { this.episodeSearchMs = 0; this.episodeExposedMs = 0; }
 
       if (this.isLeader) {
         const delta = Math.min(gap, 5000);
         if (next === 'stealth') this.stats.add('activeMs', delta);
-        else if (next === 'caution' || next === 'alert') {
+        else if (next === 'caution') { // amarelo → Procurando
+          this.stats.add('searchMs', delta);
+          this.episodeSearchMs = (this.episodeSearchMs || 0) + delta;
+        } else if (next === 'alert') { // vermelho → Exposto
           this.stats.add('idleMs', delta);
           this.episodeExposedMs = (this.episodeExposedMs || 0) + delta;
         }
@@ -263,9 +266,15 @@ class StealthFocus {
   enterAway(c) {
     this.log.appendLine(`AUSENTE às ${new Date().toLocaleTimeString('pt-BR')}`);
     if (!this.isLeader) return;
-    const allowed = Math.max(0, c.awayMax - c.th); // exposição máxima dentro do limite
-    const excess = (this.episodeExposedMs || 0) - allowed;
-    if (excess > 0) this.stats.add('idleMs', -excess);
+    // Dentro do limite (ex.: 1 h): primeiros 50 s = ativo, depois até 4 min amarelo, o resto vermelho.
+    const allowed = Math.max(0, c.awayMax - c.th);
+    const allowedSearch = Math.min(c.al, allowed);
+    const allowedExposed = Math.max(0, allowed - c.al);
+    const exSearch = (this.episodeSearchMs || 0) - allowedSearch;
+    const exExposed = (this.episodeExposedMs || 0) - allowedExposed;
+    if (exSearch > 0) this.stats.add('searchMs', -exSearch);
+    if (exExposed > 0) this.stats.add('idleMs', -exExposed);
+    this.episodeSearchMs = 0;
     this.episodeExposedMs = 0;
     this.stats.add('episodes', 1);
     this.stats.max('longestIdleMs', c.awayMax);
@@ -435,7 +444,7 @@ function hudSvg({ state, idle, c, now, stats, detection, pauseUntil }) {
   }
   const progress = state === 'caution' ? filled / segs : state === 'alert' ? 1 : 0;
 
-  const W = 320, H = 168;
+  const W = 364, H = 168;
   const R = 36, cx = 50, cy = 50;
   const dist = state === 'caution' ? 0.85 - 0.65 * progress : state === 'alert' ? 0.18 : 0.85;
   const ang = -0.7;
@@ -455,9 +464,9 @@ function hudSvg({ state, idle, c, now, stats, detection, pauseUntil }) {
   }
 
   const mins = ms => { const m = Math.floor(ms / 60000); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); };
-  const cols = [['ATIVO HOJE', mins(stats.activeMs)], ['EXPOSTO', mins(stats.idleMs)], ['ALERTAS', String(stats.alerts)], ['AUSÊNCIA MÁX', mins(stats.longestIdleMs)]];
+  const cols = [['ATIVO HOJE', mins(stats.activeMs)], ['PROCURANDO', mins(stats.searchMs || 0)], ['EXPOSTO', mins(stats.idleMs)], ['ALERTAS', String(stats.alerts)], ['AUSÊNCIA MÁX', mins(stats.longestIdleMs)]];
   const statsSvg = cols.map(([k, v], i) => {
-    const x = 16 + i * 76;
+    const x = 16 + i * 68;
     return `<text x="${x}" y="120" font-size="8" letter-spacing="1" opacity=".6">${k}</text>` +
            `<text x="${x}" y="139" font-size="16" font-weight="bold">${v}</text>`;
   }).join('');

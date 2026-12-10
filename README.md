@@ -62,8 +62,9 @@ Os números são **por dia**, pela data local do PC:
 
 | Métrica | O que conta |
 |---|---|
-| Ativo hoje | tempo em **OCULTO** (antes de bater os 50 s de ociosidade) |
-| Exposto | tempo em **PROCURANDO** + **AVISTADO** |
+| Ativo hoje | tempo no 🟩 **OCULTO** (inclui os primeiros 50 s de cada parada) |
+| Procurando | tempo no 🟨 **PROCURANDO** (o timer de 4 min correndo) |
+| Exposto | tempo no 🟥 **AVISTADO** (só depois que o alerta disparou) |
 | Alertas | quantas vezes você foi avistado |
 | Ausência máx. | a maior ociosidade contínua do dia |
 
@@ -79,9 +80,9 @@ Se você esquecer de pausar ao ir embora, a noite não entra nas métricas:
 
 - Entre **20:00 e 06:00**, se a ociosidade passar de **1 h**, o estado vira **AUSENTE**.
 - Em AUSENTE **nada é contado** e nenhum alerta toca. Ele continua AUSENTE até você voltar, mesmo depois das 06:00.
-- Ao entrar em AUSENTE, aquela ausência entra nas métricas **limitada a 1 h**: o Exposto é corrigido e a Ausência máx. fica em 1 h.
+- Ao entrar em AUSENTE, aquela ausência entra nas métricas **limitada a 1 h**: Procurando e Exposto são corrigidos e a Ausência máx. fica em 1 h.
 
-Exemplo: você para às 17:00 e volta às 09:00 do dia seguinte. Às 20:00 vira AUSENTE, o dia 1 fica com cerca de 59 min de Exposto e 1 h de Ausência máx., e o dia 2 começa zerado.
+Exemplo: você para às 17:00 e volta às 09:00 do dia seguinte. Às 20:00 vira AUSENTE, o dia 1 fica com 4 min de Procurando, cerca de 55 min de Exposto e 1 h de Ausência máx., e o dia 2 começa zerado.
 
 Antes das 20:00 a ausência conta normalmente (um almoço de 2 h aparece como 2 h).
 
