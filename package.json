@@ -2,7 +2,7 @@
   "name": "stealth-focus",
   "displayName": "Stealth Focus",
   "description": "Monitor de produtividade com estética de radar tático: detecta quando você fica ocioso e dispara um alerta.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "local",
   "license": "MIT",
   "engines": {

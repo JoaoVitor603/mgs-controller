@@ -37,7 +37,7 @@ Para testar sem instalar, abra a pasta no VS Code e aperte **F5**.
 
 - **Barra de status** (canto inferior direito): o estado e o timer ao vivo. **Clique para pausar/retomar.** Passe o mouse para ver o **HUD**, um mini radar com o estado, o horário do alerta, as estatísticas do dia e os botões *Radar · Pausar · 30 min · Testar*.
 - **Ícone no canto superior direito** do editor: muda de cor e símbolo conforme o estado. **Clique para pausar/retomar.** Ele só aparece quando há algum arquivo aberto.
-- **Painel Radar Tático** (painel inferior): um radar animado em que o inimigo se aproxima de você durante o timer, com o **!** quando você é avistado e as estatísticas do dia.
+- **Painel Radar Tático** (painel inferior): um radar animado em que o inimigo se aproxima de você durante o timer, com o **!** quando você é avistado e as estatísticas do dia. **Clique no radar ou no bloco do estado para pausar/retomar.**
 
 ## Comandos (`Ctrl+Shift+P` → `Stealth Focus: …`)
 
